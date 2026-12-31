@@ -13,7 +13,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Aplikasi Profil',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blueAccent),
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue.shade800),
       ),
       home: const ProfilePage(), 
     );
@@ -43,7 +43,7 @@ class _ProfilePageState extends State<ProfilePage> {
       appBar: AppBar(
         title: const Text('Profil Pengguna'),
         centerTitle: true,
-        backgroundColor: Colors.blueAccent,
+        backgroundColor: Colors.blue.shade800,
         foregroundColor: Colors.white,
       ),
       body: Padding(
@@ -58,35 +58,60 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
             const SizedBox(height: 24),
             ElevatedButton.icon(
-              onPressed: () {
-                TextEditingController nameController = TextEditingController(text: userName);
-                showDialog(
+              onPressed: () async {
+                final nameController =
+                    TextEditingController(text: userName);
+                String? errorText;
+                await showDialog<void>(
                   context: context,
-                  builder: (context) {
-                    return AlertDialog(
-                      title: const Text('Edit Nama Profil'),
-                      content: TextField(
-                        controller: nameController,
-                        decoration: const InputDecoration(hintText: "Masukkan nama baru"),
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(context),
-                          child: const Text('Batal'),
-                        ),
-                        ElevatedButton(
-                          onPressed: () {
-                            setState(() {
-                              userName = nameController.text;
-                            });
-                            Navigator.pop(context);
-                          },
-                          child: const Text('Simpan'),
-                        ),
-                      ],
+                  builder: (dialogContext) {
+                    return StatefulBuilder(
+                      builder: (context, setDialogState) {
+                        return AlertDialog(
+                          title: const Text('Edit Nama Profil'),
+                          content: TextField(
+                            controller: nameController,
+                            decoration: InputDecoration(
+                              hintText: 'Masukkan nama baru',
+                              errorText: errorText,
+                            ),
+                            onChanged: (_) {
+                              if (errorText != null) {
+                                setDialogState(() => errorText = null);
+                              }
+                            },
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(dialogContext),
+                              child: const Text('Batal'),
+                            ),
+                            ElevatedButton(
+                              onPressed: () {
+                                final newName = nameController.text.trim();
+                                if (newName.isEmpty) {
+                                  setDialogState(() {
+                                    errorText = 'Nama tidak boleh kosong.';
+                                  });
+                                  return;
+                                }
+                                if (!mounted) {
+                                  return;
+                                }
+                                setState(() {
+                                  userName = newName;
+                                });
+                                Navigator.pop(dialogContext);
+                              },
+                              child: const Text('Simpan'),
+                            ),
+                          ],
+                        );
+                      },
                     );
                   },
                 );
+                nameController.dispose();
               },
               icon: const Icon(Icons.edit),
               label: const Text('Edit Profil'),
@@ -124,10 +149,10 @@ class ProfileAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const CircleAvatar(
+    return CircleAvatar(
       radius: 60,
-      backgroundColor: Colors.grey,
-      child: Icon(Icons.person, size: 60, color: Colors.white),
+      backgroundColor: Colors.grey.shade700,
+      child: const Icon(Icons.person, size: 60, color: Colors.white),
     );
   }
 }
@@ -144,6 +169,7 @@ class ProfileInfo extends StatelessWidget {
       children: [
         Text(
           name,
+          textAlign: TextAlign.center,
           style: const TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.bold,
@@ -200,10 +226,10 @@ class StatItem extends StatelessWidget {
       children: [
         Text(
           count,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
-            color: Colors.blueAccent,
+            color: Colors.blue.shade800,
           ),
         ),
         const SizedBox(height: 4),
@@ -230,7 +256,7 @@ class ExperienceCard extends StatelessWidget {
       elevation: 2,
       margin: const EdgeInsets.symmetric(vertical: 6),
       child: ListTile(
-        leading: const Icon(Icons.work, color: Colors.blueAccent),
+        leading: Icon(Icons.work, color: Colors.blue.shade800),
         title: Text(experience),
       ),
     );

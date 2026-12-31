@@ -1,30 +1,46 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:pertemuan_6/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  testWidgets('menampilkan profil dan menolak nama kosong', (tester) async {
     await tester.pumpWidget(const MyApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('Profil Pengguna'), findsOneWidget);
+    expect(find.text('Edit Profil'), findsOneWidget);
+    expect(find.text('Pengalaman Kerja'), findsOneWidget);
+    expect(find.byIcon(Icons.add), findsNothing);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    await tester.tap(find.text('Edit Profil'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit Nama Profil'), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '   ');
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nama tidak boleh kosong.'), findsOneWidget);
+    expect(find.text('Edit Nama Profil'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '  Nama Baru  ');
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nama Baru'), findsOneWidget);
+    expect(find.text('Edit Nama Profil'), findsNothing);
+  });
+
+  testWidgets('batal tidak mengubah nama', (tester) async {
+    await tester.pumpWidget(const MyApp());
+
+    await tester.tap(find.text('Edit Profil'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Nama Lain');
+    await tester.tap(find.text('Batal'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nama Lain'), findsNothing);
+    expect(find.text('Edit Profil'), findsOneWidget);
   });
 }
